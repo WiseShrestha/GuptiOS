@@ -1,0 +1,497 @@
+/* ==========================================================================
+   GuptiOS · Hologram mode
+   The same desktop, made of light: nothing moves or changes shape. Paper
+   becomes smoked glass, ink becomes light, bevels become glowing hairlines.
+   Cyan carries content; champagne gold marks structure (the active window,
+   the Start button, primary actions).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. The HOLO switch (lives in the tray in every mode)
+   -------------------------------------------------------------------------- */
+.tray-groove{width:2px;height:18px;flex-shrink:0;border-left:1px solid #808080;border-right:1px solid #fff}
+#holo-toggle{position:relative;display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px 0 6px;border-radius:10px;
+  background:linear-gradient(180deg,#212c38,#0a1118);color:#8fdcf2;
+  box-shadow:inset 0 0 0 1px #3f5866,inset 0 1px 0 rgba(255,255,255,.13),0 1px 0 #fff;
+  font:700 8px/1 Tahoma,Verdana,sans-serif;letter-spacing:.16em;white-space:nowrap;
+  transition:box-shadow .25s,color .25s,background .25s}
+#holo-toggle:hover{color:#cdf4ff;box-shadow:inset 0 0 0 1px #5d93a8,inset 0 1px 0 rgba(255,255,255,.16),0 1px 0 #fff,0 0 9px rgba(111,227,255,.4)}
+#holo-toggle:active{transform:translateY(1px)}
+#holo-toggle:focus-visible{outline:1px dotted #111;outline-offset:3px}
+.holo-glyph{width:12px;height:12px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linejoin:round;stroke-linecap:round}
+.holo-glyph-core{opacity:.6;stroke-width:1}
+.holo-word{padding-top:1px}
+.holo-led{width:5px;height:5px;flex-shrink:0;border-radius:50%;background:#2e3c45;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55);transition:background .3s,box-shadow .3s}
+#holo-toggle:hover .holo-led{background:#3e8296}
+#holo-toggle.is-new::after{content:'';position:absolute;inset:-3px;border-radius:13px;box-shadow:0 0 0 1px rgba(111,227,255,.95);opacity:0;pointer-events:none;animation:holo-ping 3.4s 2.6s ease-out infinite}
+@keyframes holo-ping{0%{opacity:.95;transform:scale(.94)}55%,100%{opacity:0;transform:scale(1.3,1.6)}}
+#holo-toggle[aria-busy=true] .holo-glyph{animation:holo-spin .7s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes holo-spin{to{transform:rotate(360deg)}}
+/* Sunset inverts the taskbar; invert the switch back so it stays a dark capsule. */
+.sunset .taskbar #holo-toggle{filter:hue-rotate(-168deg) invert(1)}
+@media(max-width:600px){#holo-toggle{height:26px;border-radius:13px;padding:0 8px}}
+@media(max-width:340px){.holo-word{display:none}#holo-toggle{gap:6px}}
+
+/* --------------------------------------------------------------------------
+   2. Tokens
+   -------------------------------------------------------------------------- */
+html.holo{
+  --h-void:#02070d;
+  --h-c:111,227,255;              /* photon cyan, as an RGB triplet */
+  --h-g:216,180,106;              /* champagne gold */
+  --h-cyan:#6fe3ff;
+  --h-ice:#e8f8ff;
+  --h-mist:#a9c9d7;
+  --h-dim:#7d9bab;
+  --h-gold:#d8b46a;
+  --h-alert:#ff7a8a;
+  --h-line:rgba(111,227,255,.2);
+  --h-mono:'Cascadia Mono','SF Mono',Consolas,Menlo,'Liberation Mono',monospace;
+  --h-tint:grayscale(1) brightness(1.3) sepia(1) hue-rotate(152deg) saturate(3.4);
+  --h-photo:grayscale(.72) sepia(.4) hue-rotate(160deg) saturate(1.45) brightness(.9) contrast(1.06);
+  color-scheme:dark;
+  background:var(--h-void);
+  scrollbar-color:rgba(111,227,255,.32) transparent;
+}
+html.holo body{background:var(--h-void)}
+html.holo ::selection{background:rgba(111,227,255,.35);color:#fff}
+html.holo :is(button,a,input,textarea,select):focus-visible{outline:1px solid var(--h-cyan);outline-offset:2px}
+
+/* --------------------------------------------------------------------------
+   3. The projection room
+   -------------------------------------------------------------------------- */
+html.holo #desktop{
+  background-image:radial-gradient(120% 85% at 50% 0%,#0b1b2b 0%,#050d17 52%,#02060b 100%)!important;
+  background-color:var(--h-void)!important;background-size:cover!important;background-blend-mode:normal!important}
+html.holo .wallpaper-vignette{background:radial-gradient(130% 100% at 50% 42%,transparent 58%,rgba(0,0,0,.6) 100%)}
+
+#holo-scene,#holo-overlay,#holo-fx{display:none}
+html.holo #holo-scene{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+
+/* Your meadow wallpaper, as a ghost projection */
+.holo-ghost{position:absolute;inset:0;background:url('wallpaper.png') center/cover no-repeat;
+  filter:grayscale(1) contrast(1.3) brightness(.6) sepia(1) hue-rotate(152deg) saturate(2.6);opacity:.3;mix-blend-mode:screen;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 16%,#000 64%,transparent 94%);mask-image:linear-gradient(180deg,transparent 0%,#000 16%,#000 64%,transparent 94%)}
+.holo-ghost::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(2,7,13,.6) 0 1px,transparent 1px 3px)}
+
+/* The light behind the hologram follows the lighting switch: dawn for Sunrise, blue hour otherwise.
+   Each light is its own layer, so switching crossfades instead of cutting. */
+.holo-horizon{position:absolute;left:0;right:0;top:36%;height:46%}
+.holo-horizon-line{position:absolute;left:6%;right:6%;top:58%;height:1px}
+:is(.holo-horizon,.holo-horizon-line,.holo-floor-wrap)::after,:is(.holo-horizon,.holo-horizon-line)::before{
+  content:'';position:absolute;inset:0;pointer-events:none;transition:opacity 1.4s ease}
+.holo-horizon::before{background:radial-gradient(58% 48% at 50% 48%,rgba(52,118,186,.34),rgba(22,54,96,.12) 46%,transparent 72%)}
+.holo-horizon::after{opacity:0;background:radial-gradient(92% 62% at 50% 50%,rgba(255,186,128,.4),rgba(255,124,140,.15) 46%,transparent 76%)}
+.holo-horizon-line::before{background:linear-gradient(90deg,transparent,rgba(111,227,255,.75) 30%,rgba(232,248,255,.9) 50%,rgba(111,227,255,.75) 70%,transparent);
+  box-shadow:0 0 14px rgba(111,227,255,.55)}
+.holo-horizon-line::after{opacity:0;background:linear-gradient(90deg,transparent,rgba(255,200,160,.7) 26%,rgba(255,240,222,.95) 50%,rgba(255,200,160,.7) 74%,transparent);
+  box-shadow:0 0 18px rgba(255,170,120,.6)}
+.holo-floor-wrap::after{opacity:0;background:linear-gradient(180deg,rgba(255,178,128,.22),rgba(255,140,130,.07) 45%,transparent 75%)}
+.holo-ghost{transition:filter 1.4s ease,opacity 1.4s ease}
+html.holo[data-light=meadow] .holo-ghost{filter:grayscale(1) contrast(1.25) brightness(.7) sepia(1) hue-rotate(345deg) saturate(2.1);opacity:.34}
+html.holo[data-light=meadow] :is(.holo-horizon,.holo-horizon-line)::before{opacity:0}
+html.holo[data-light=meadow] :is(.holo-horizon,.holo-horizon-line,.holo-floor-wrap)::after{opacity:1}
+
+/* A projection floor that drifts slowly toward you */
+.holo-floor-wrap{position:absolute;left:0;right:0;top:58%;bottom:0;perspective:330px;perspective-origin:50% 0;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 34%);mask-image:linear-gradient(180deg,transparent,#000 34%)}
+.holo-floor{position:absolute;left:-60%;right:-60%;top:0;height:320%;transform-origin:50% 0;transform:rotateX(77deg);
+  background-image:linear-gradient(rgba(111,227,255,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(111,227,255,.3) 1px,transparent 1px);
+  background-size:64px 64px;animation:holo-floor 7s linear infinite}
+@keyframes holo-floor{from{transform:rotateX(77deg) translateY(-64px)}to{transform:rotateX(77deg) translateY(0)}}
+
+/* A soft light that follows your pointer across the room */
+.holo-spot{position:absolute;left:0;top:0;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(111,227,255,.12),rgba(111,227,255,.045) 48%,transparent);
+  opacity:0;transform:translate3d(-2000px,-2000px,0);transition:opacity .5s;mix-blend-mode:screen;will-change:transform}
+html.holo.holo-pointer .holo-spot{opacity:1}
+
+/* HUD: corner brackets, raster lines, live status */
+html.holo #holo-overlay{display:block;position:absolute;inset:0;pointer-events:none;z-index:10001}
+#holo-overlay::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px);opacity:.45}
+.hb{position:absolute;width:24px;height:24px;border:0 solid rgba(var(--h-g),.85)}
+.hb.tl{top:9px;left:9px;border-top-width:2px;border-left-width:2px;--hx:-14px;--hy:-14px}
+.hb.tr{top:9px;right:9px;border-top-width:2px;border-right-width:2px;--hx:14px;--hy:-14px}
+.hb.bl{bottom:calc(var(--bar) + 9px);left:9px;border-bottom-width:2px;border-left-width:2px;--hx:-14px;--hy:14px}
+.hb.br{bottom:calc(var(--bar) + 9px);right:9px;border-bottom-width:2px;border-right-width:2px;--hx:14px;--hy:14px}
+.holo-status{position:absolute;top:11px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;
+  font:10px/1 var(--h-mono);letter-spacing:.14em;color:rgba(111,227,255,.78);text-shadow:0 0 8px rgba(111,227,255,.45);transition:opacity .3s}
+.hs-led{width:5px;height:5px;border-radius:50%;background:#5dffa8;box-shadow:0 0 6px #5dffa8;animation:holo-breathe 2.6s ease-in-out infinite}
+@keyframes holo-breathe{50%{opacity:.35}}
+html.holo-maxed .holo-status{opacity:0}
+@media(max-width:760px),(max-height:520px){.holo-status{display:none}}
+
+/* Signature and caption, rendered in light */
+html.holo .desktop-signature{color:var(--h-ice);text-shadow:-1px 0 rgba(111,227,255,.75),1px 0 rgba(255,96,140,.35),0 0 22px rgba(111,227,255,.55)}
+html.holo .desktop-signature small{color:rgba(111,227,255,.82);opacity:1;text-shadow:0 0 8px rgba(111,227,255,.5)}
+html.holo .desktop-caption{color:var(--h-mist);text-shadow:0 0 10px rgba(111,227,255,.35)}
+html.holo .caption-hint{color:var(--h-dim)}
+html.holo .tiny-led{background:var(--h-cyan);box-shadow:0 0 8px var(--h-cyan)}
+
+/* Desktop icons: pixel art drawn in light */
+html.holo .shortcut{color:var(--h-ice)}
+html.holo .shortcut .pixel-icon{filter:var(--h-tint) drop-shadow(0 0 5px rgba(111,227,255,.55))}
+html.holo .shortcut .shortcut-label{text-shadow:0 0 8px rgba(111,227,255,.75),0 1px 2px #000}
+html.holo .shortcut:hover{background:rgba(111,227,255,.07);border-color:rgba(111,227,255,.22)}
+html.holo .shortcut.selected .shortcut-label,html.holo .shortcut:focus-visible .shortcut-label{background:rgba(111,227,255,.2);outline:1px solid rgba(111,227,255,.65);text-shadow:0 0 8px rgba(111,227,255,.9)}
+html.holo .shortcut.selected .pixel-icon{filter:var(--h-tint) brightness(1.35) drop-shadow(0 0 7px rgba(111,227,255,.8))}
+
+/* --------------------------------------------------------------------------
+   4. Windows: smoked glass with light for edges
+   -------------------------------------------------------------------------- */
+html.holo .window{
+  background:linear-gradient(180deg,rgba(13,33,49,.86),rgba(4,13,22,.92));color:var(--h-mist);filter:none;border-radius:3px;
+  box-shadow:0 0 0 1px rgba(111,227,255,.4),0 0 30px rgba(111,227,255,.13),0 28px 70px rgba(0,0,0,.6);
+  -webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);
+  animation:holo-window .64s cubic-bezier(.2,.85,.25,1) var(--holo-delay,0ms) both}
+html.holo .window.inactive{box-shadow:0 0 0 1px rgba(111,227,255,.2),0 24px 60px rgba(0,0,0,.55)}
+/* A flash of light as each panel projects open */
+html.holo .window::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(150,236,255,.6),rgba(111,227,255,.14));mix-blend-mode:screen;opacity:0;
+  animation:holo-flash .75s ease-out var(--holo-delay,0ms) both}
+/* Gold corner brackets mark the window you're working in */
+html.holo .window::after{content:'';position:absolute;inset:-5px;pointer-events:none;opacity:0;transition:opacity .25s;
+  --bk:linear-gradient(var(--h-gold),var(--h-gold));
+  background:var(--bk) 0 0/15px 2px no-repeat,var(--bk) 0 0/2px 15px no-repeat,
+    var(--bk) 100% 0/15px 2px no-repeat,var(--bk) 100% 0/2px 15px no-repeat,
+    var(--bk) 0 100%/15px 2px no-repeat,var(--bk) 0 100%/2px 15px no-repeat,
+    var(--bk) 100% 100%/15px 2px no-repeat,var(--bk) 100% 100%/2px 15px no-repeat}
+html.holo .window:not(.inactive)::after{opacity:1}
+html.holo .window.maximized::after{inset:0}
+@media(max-width:600px){html.holo .window::after{inset:0}}
+@keyframes holo-window{
+  0%{opacity:0;transform:scale(.36,.004)}
+  22%{opacity:1;transform:scale(1.016,.004)}
+  30%{transform:scale(1,.004)}
+  62%{transform:scale(1,1.024)}
+  72%{transform:scale(1,.992);opacity:1;filter:none}
+  77%{filter:brightness(1.55)}
+  82%{filter:brightness(.88)}
+  88%{filter:brightness(1.22)}
+  93%,100%{opacity:1;transform:none;filter:none}}
+@keyframes holo-flash{0%{opacity:1}100%{opacity:0}}
+
+html.holo .window .titlebar{color:var(--h-ice);text-shadow:0 0 10px rgba(111,227,255,.6);
+  background:linear-gradient(90deg,rgba(111,227,255,.28),rgba(111,227,255,.08) 55%,rgba(111,227,255,.02));box-shadow:inset 0 -1px rgba(111,227,255,.45)}
+html.holo .window.inactive .titlebar{color:var(--h-dim);text-shadow:none;background:rgba(111,227,255,.05);box-shadow:inset 0 -1px rgba(111,227,255,.15)}
+html.holo .window .titlebar>.pixel-icon{filter:var(--h-tint) drop-shadow(0 0 4px rgba(111,227,255,.6))}
+html.holo .window-control{background:rgba(111,227,255,.05);box-shadow:inset 0 0 0 1px rgba(111,227,255,.45);color:var(--h-cyan);transition:background .15s,box-shadow .15s}
+html.holo .window-control:hover{background:rgba(111,227,255,.18);box-shadow:inset 0 0 0 1px rgba(111,227,255,.8),0 0 10px rgba(111,227,255,.3)}
+html.holo .control-min{background:var(--h-cyan)}
+html.holo .control-max{border-color:var(--h-cyan)}
+html.holo .control-close{color:var(--h-cyan)}
+html.holo .window-control.close:hover{background:rgba(255,122,138,.16);box-shadow:inset 0 0 0 1px var(--h-alert),0 0 10px rgba(255,122,138,.35)}
+html.holo .window-control.close:hover .control-close{color:#ffd5db}
+html.holo .menubar button{color:var(--h-mist)}
+html.holo .menubar button:hover{background:rgba(111,227,255,.12);border-color:transparent;color:var(--h-ice)}
+html.holo .window-body{background:rgba(1,7,13,.38);border:0;box-shadow:inset 0 0 0 1px rgba(111,227,255,.14);color:var(--h-mist)}
+html.holo .window-status{color:var(--h-dim)}
+html.holo .window-status span{box-shadow:inset 0 0 0 1px rgba(111,227,255,.14)}
+html.holo .resize-handle{background:repeating-linear-gradient(135deg,transparent 0 3px,rgba(111,227,255,.6) 3px 4px)}
+
+/* Bevelled controls become lines of light (beats the Win95 pressed bevel) */
+html.holo .bevel:not(.window):not(.popup):not(.start-menu):not(.toast):not(.calendar){box-shadow:inset 0 0 0 1px rgba(111,227,255,.42)}
+html.holo .bevel:active:not(.window):not(.popup):not(.start-menu):not(.toast):not(.calendar),html.holo button.pressed{box-shadow:inset 0 0 0 1px var(--h-cyan),inset 0 0 14px rgba(111,227,255,.3)}
+
+/* --------------------------------------------------------------------------
+   5. Window contents: paper to glass, ink to light
+   -------------------------------------------------------------------------- */
+html.holo .window .window-body *{color:inherit;background-color:transparent;border-color:var(--h-line);box-shadow:none;text-shadow:none}
+html.holo .window .window-body :where(h1,h2,h3,b,strong,.media-title,.contact-socials b,.welcome-side .side-label b){color:var(--h-ice)}
+html.holo .window .window-body :is(h1,h2){text-shadow:0 0 18px rgba(111,227,255,.35)}
+html.holo .window .window-body :where(.eyebrow,.project-index,.shelf-rank,.postcard-top,.contact-label,.code-side-label,.profile-motto figcaption,.travel-visited,.code-panel-title span,.code-tile span,.readme-list .number,.shelf-section-title span){color:rgba(var(--h-g),.92)}
+html.holo .window .window-body :where(.muted,.small,.profile-scholar,.welcome-footnote,.note-info,.settings-foot,.travel-footer,.shelf-footer,.projects-footer,.profile-footer,.code-accounts small,.repo-list small,.bar-count,.heat-legend,.heat-months,.heat-days,.chart-key,.media-description,.guest-entry time,.career-intro,.project-detail,.contact-signoff,.side-label,.file-preview .muted){color:var(--h-dim)}
+html.holo .window .window-body :where(a:not(.button)){color:var(--h-cyan);text-decoration-color:rgba(111,227,255,.45)}
+html.holo .window .window-body :where(blockquote,.shelf-quote,.travel-memory){color:#d6eef8}
+html.holo .window .window-body hr{border-top-color:rgba(111,227,255,.2);border-bottom-color:transparent}
+
+/* Photos and covers stay tinted until you look closer */
+html.holo .window .window-body img{filter:var(--h-photo);transition:filter .6s ease}
+html.holo .window .window-body :is(img:hover,button:hover img,figure:hover img,button:focus-visible img){filter:none}
+html.holo .window .pixel-icon{filter:var(--h-tint) drop-shadow(0 0 4px rgba(111,227,255,.45))}
+
+/* Buttons and fields */
+html.holo .window .window-body .button{background:rgba(111,227,255,.06);color:var(--h-ice);box-shadow:inset 0 0 0 1px rgba(111,227,255,.45);transition:background .2s,box-shadow .2s}
+html.holo .window .window-body .button:hover{background:rgba(111,227,255,.16);box-shadow:inset 0 0 0 1px rgba(111,227,255,.85),0 0 16px rgba(111,227,255,.22)}
+html.holo .window .window-body .button.primary{outline:0;color:#f4e2b8;background:rgba(var(--h-g),.08);box-shadow:inset 0 0 0 1px rgba(var(--h-g),.75)}
+html.holo .window .window-body .button.primary:hover{background:rgba(var(--h-g),.16);box-shadow:inset 0 0 0 1px var(--h-gold),0 0 16px rgba(var(--h-g),.25)}
+html.holo .window .window-body :is(.interest-travel,.project-tags span,.profile-interests span,.key){background-color:rgba(111,227,255,.05);border:1px solid rgba(111,227,255,.3);color:var(--h-ice)}
+html.holo .window .window-body .interest-travel:hover{background-color:rgba(111,227,255,.14);border-color:rgba(111,227,255,.7)}
+html.holo .window .window-body :is(.text-input,select,textarea){background-color:rgba(0,0,0,.32);border:1px solid rgba(111,227,255,.3);color:var(--h-ice);caret-color:var(--h-cyan)}
+html.holo .window .window-body :is(.text-input,select,textarea):focus{border-color:rgba(111,227,255,.8);box-shadow:0 0 0 1px rgba(111,227,255,.3)}
+html.holo .window .window-body :is(.text-input,select,textarea):focus-visible{outline:0}
+html.holo .window .window-body ::placeholder{color:var(--h-dim)}
+html.holo .window .window-body input:is([type=checkbox],[type=range]){accent-color:var(--h-cyan)}
+html.holo .window .window-body option{background:#061018;color:var(--h-ice)}
+
+/* Welcome */
+html.holo .window .welcome-side{background-color:rgba(111,227,255,.045);border-right:1px solid rgba(111,227,255,.16)}
+html.holo .window .welcome-main h1 em{color:var(--h-cyan)}
+html.holo .window .welcome-footnote{border-top-color:rgba(111,227,255,.16)}
+
+/* About Me */
+html.holo .window .profile-photo{border:1px solid rgba(111,227,255,.45);box-shadow:0 0 22px rgba(111,227,255,.14)}
+html.holo .window .profile-photo img{border-color:rgba(111,227,255,.3)}
+html.holo .window .profile-photo figcaption{color:var(--h-cyan)}
+html.holo .window .profile-motto{background-color:rgba(var(--h-g),.07);border-left:2px solid var(--h-gold)}
+
+/* Projects, Experience, Achievements */
+html.holo .window :is(.folder-toolbar,.code-tabs){background-color:rgba(111,227,255,.05)}
+html.holo .window .address{background-color:rgba(0,0,0,.35);color:var(--h-ice)}
+html.holo .window .featured-project{background-color:rgba(111,227,255,.05);border:1px solid rgba(111,227,255,.25)}
+html.holo .window .career-org{color:var(--h-cyan)}
+html.holo .window .award-card{background-color:rgba(111,227,255,.035);border:1px solid rgba(111,227,255,.2)}
+html.holo .window .award-card:first-child{background-color:rgba(var(--h-g),.07);border-color:rgba(var(--h-g),.4)}
+html.holo .window .publication{border-top:1px solid rgba(var(--h-g),.5)}
+
+/* Travel and photo viewer */
+html.holo .window .travel-card{background-color:rgba(111,227,255,.045);border:1px solid rgba(111,227,255,.22)}
+html.holo .window .postcard-rule{border-top-color:rgba(111,227,255,.22)}
+html.holo .window .travel-cover{background-color:#000;border-color:rgba(111,227,255,.4)}
+html.holo .window .travel-cover span{background-color:rgba(2,10,18,.82);color:var(--h-ice)}
+html.holo .window .travel-photo-view{background-color:rgba(0,0,0,.45)}
+html.holo .window .photo-memory{color:var(--h-mist)}
+
+/* Bookshelf and Gaming */
+html.holo .window :is(.shelf-page,.collection-view){background-color:transparent}
+html.holo .window .shelf-header{border-bottom:1px solid rgba(111,227,255,.3)}
+html.holo .window .shelf-card{background-color:rgba(111,227,255,.04);border:1px solid rgba(111,227,255,.2)}
+html.holo .window .shelf-art{background-color:rgba(111,227,255,.05);border-bottom:2px solid rgba(var(--h-g),.55)}
+html.holo .window .shelf-art img{box-shadow:0 6px 22px rgba(0,0,0,.6)}
+
+/* Code Stats */
+html.holo .window .code-side{background-image:linear-gradient(rgba(111,227,255,.06),transparent)}
+html.holo .window :is(.code-side h2,.explorer-side h2){border-bottom-color:rgba(var(--h-g),.6)}
+html.holo .window .code-tabs{border-bottom-color:rgba(111,227,255,.3)}
+html.holo .window .code-tabs button{border-color:rgba(111,227,255,.28);color:var(--h-mist)}
+html.holo .window .code-tabs button[aria-selected=true]{background-color:rgba(111,227,255,.14);color:var(--h-ice)}
+html.holo .window .code-tile{background-color:rgba(111,227,255,.05);border:1px solid rgba(111,227,255,.18)}
+html.holo .window :is(.code-tile b,.streak-line b,.rating-list b){color:var(--h-cyan);text-shadow:0 0 12px rgba(111,227,255,.45)}
+html.holo .window .rating-list b.badge-stars{color:var(--h-gold)}
+html.holo .window .plat-badge{background-color:var(--plat)}
+html.holo .window .tab-led{background-color:#5dffa8;box-shadow:0 0 6px #5dffa8}
+html.holo .window .tab-led.off{background-color:#4c5a62;box-shadow:none}
+html.holo .window .tab-led.err{background-color:var(--h-alert);box-shadow:0 0 6px var(--h-alert)}
+html.holo .window .tab-led.stale{background-color:var(--h-gold);box-shadow:0 0 6px var(--h-gold)}
+html.holo .window .lv0{background-color:rgba(111,227,255,.07)}
+html.holo .window :is(.heat-green,.heat-blue) .lv1{background-color:rgba(111,227,255,.26)}
+html.holo .window :is(.heat-green,.heat-blue) .lv2{background-color:rgba(111,227,255,.46)}
+html.holo .window :is(.heat-green,.heat-blue) .lv3{background-color:rgba(111,227,255,.72)}
+html.holo .window :is(.heat-green,.heat-blue) .lv4{background-color:var(--h-cyan);box-shadow:0 0 6px rgba(111,227,255,.7)}
+html.holo .window .heat-legend .lv1{background-color:rgba(111,227,255,.26)}
+html.holo .window .heat-legend .lv2{background-color:rgba(111,227,255,.46)}
+html.holo .window .heat-legend .lv3{background-color:rgba(111,227,255,.72)}
+html.holo .window .heat-legend .lv4{background-color:var(--h-cyan)}
+html.holo .window .heat-grid i:hover{outline-color:var(--h-ice)}
+html.holo .window :is(.diff-meter,.bar-track){background-color:rgba(0,0,0,.3);border:1px solid rgba(111,227,255,.18)}
+html.holo .window .diff-meter i{background-color:rgba(111,227,255,.08)}
+html.holo .window .bar-track b{background-image:repeating-linear-gradient(90deg,var(--h-cyan) 0 6px,transparent 6px 8px);filter:drop-shadow(0 0 4px rgba(111,227,255,.5))}
+html.holo .window .rating-chart{background-color:rgba(0,0,0,.25);border-color:rgba(111,227,255,.2)}
+html.holo .window .rating-chart text{fill:var(--h-dim)}
+html.holo .window .rating-chart .grid{stroke:rgba(111,227,255,.14)}
+html.holo .window :is(.code-empty,.file-preview,.contact-email,.media-display){background-color:rgba(111,227,255,.05);border:1px solid rgba(111,227,255,.22)}
+html.holo .window :is(.code-empty code,.code-side code){background-color:rgba(0,0,0,.35)}
+html.holo .window .code-loading .boot-progress{background-color:rgba(111,227,255,.08)}
+html.holo .window .code-loading .boot-progress i{background-color:var(--h-cyan)}
+
+/* Terminal: a console written in light */
+html.holo .window .terminal{background-color:rgba(0,6,12,.55);color:#a6ecff;text-shadow:0 0 6px rgba(111,227,255,.45)}
+html.holo .window .terminal-header{color:var(--h-dim)}
+html.holo .window .terminal label{color:var(--h-gold)}
+html.holo .window .terminal input{color:var(--h-ice);caret-color:var(--h-cyan)}
+html.holo .window .terminal input:focus-visible{outline:0}
+html.holo .window .terminal label{transition:text-shadow .3s}
+html.holo .window .terminal form:focus-within label{text-shadow:0 0 10px rgba(216,180,106,.8)}
+
+/* Media player, Settings, Notepad, Guestbook, Contact */
+html.holo .window :is(.media-body,.settings-body){background-color:transparent}
+html.holo .window .equalizer i{background-image:repeating-linear-gradient(to top,var(--h-cyan) 0 3px,transparent 3px 5px);filter:drop-shadow(0 0 3px rgba(111,227,255,.6))}
+html.holo .window :is(.tab,.tab-panel){border-color:rgba(111,227,255,.25)}
+html.holo .window .monitor-case{background-color:rgba(111,227,255,.05);border-color:rgba(111,227,255,.3)}
+html.holo .window .monitor-screen{filter:grayscale(1) contrast(1.2) brightness(.7) sepia(1) hue-rotate(152deg) saturate(2.4);border-color:rgba(111,227,255,.35)}
+html.holo .window :is(.monitor-neck,.monitor-base){background-color:rgba(111,227,255,.18)}
+html.holo .window .wall-option{background-color:rgba(111,227,255,.05);color:var(--h-ice)}
+html.holo .window .wall-option[aria-pressed=true]{outline:0;background-color:rgba(111,227,255,.18);box-shadow:inset 0 0 0 1px var(--h-cyan),0 0 12px rgba(111,227,255,.25)}
+html.holo .window .notepad-shell textarea{background-color:rgba(0,0,0,.22);border:0;color:var(--h-ice)}
+html.holo .window .note-info{background-color:rgba(111,227,255,.05)}
+html.holo .window .guest-notice{background-color:rgba(var(--h-g),.07);border:1px solid rgba(var(--h-g),.35)}
+html.holo .window .contact-socials a:hover{background-color:rgba(111,227,255,.07)}
+html.holo .window .window-body .contact-socials a{color:var(--h-mist)}
+
+/* --------------------------------------------------------------------------
+   6. Taskbar, Start menu, popups
+   -------------------------------------------------------------------------- */
+html.holo .taskbar{background:rgba(3,10,18,.8);color:var(--h-mist);filter:none;
+  box-shadow:inset 0 1px rgba(111,227,255,.5),0 -1px 22px rgba(111,227,255,.12);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+html.holo .taskbar .pixel-icon{filter:var(--h-tint) drop-shadow(0 0 4px rgba(111,227,255,.5))}
+html.holo .start-button{background:rgba(var(--h-g),.08);color:#f4e2b8;box-shadow:inset 0 0 0 1px rgba(var(--h-g),.7)}
+html.holo .start-button:hover{background:rgba(var(--h-g),.16)}
+html.holo .start-button.pressed{background:rgba(var(--h-g),.22);box-shadow:inset 0 0 0 1px var(--h-gold),0 0 14px rgba(var(--h-g),.3)}
+html.holo .taskbar .divider{width:1px;background:rgba(111,227,255,.25);border-right:0}
+html.holo .task-button{background:rgba(111,227,255,.05);color:var(--h-mist);box-shadow:inset 0 0 0 1px rgba(111,227,255,.26)}
+html.holo .task-button:hover{background:rgba(111,227,255,.1)}
+html.holo .task-button.active{background:rgba(111,227,255,.15);color:var(--h-ice);box-shadow:inset 0 0 0 1px rgba(111,227,255,.65),inset 0 -2px var(--h-cyan)}
+html.holo .system-tray{background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 1px rgba(111,227,255,.22)}
+html.holo .tray-label{color:var(--h-dim);border-right-color:rgba(111,227,255,.25)}
+html.holo .tray-groove{border-left-color:rgba(111,227,255,.3);border-right-color:transparent}
+html.holo #clock{font-family:var(--h-mono);font-size:10.5px;color:var(--h-ice)}
+html.holo #sunset-toggle{color:var(--h-gold);text-shadow:0 0 8px rgba(var(--h-g),.6)}
+html.holo #holo-toggle,html.holo .taskbar #holo-toggle{filter:none;background:rgba(111,227,255,.14);color:var(--h-ice);
+  box-shadow:inset 0 0 0 1px rgba(111,227,255,.8),0 0 14px rgba(111,227,255,.38)}
+html.holo #holo-toggle:hover{background:rgba(111,227,255,.22)}
+html.holo #holo-toggle:focus-visible{outline:1px solid var(--h-ice);outline-offset:3px}
+html.holo .holo-led{background:var(--h-cyan);box-shadow:0 0 7px var(--h-cyan),0 0 1px #fff}
+
+html.holo :is(.start-menu,.popup,.calendar,.toast){background:rgba(4,13,23,.9);color:var(--h-mist);filter:none;
+  box-shadow:0 0 0 1px rgba(111,227,255,.4),0 0 26px rgba(111,227,255,.1),0 20px 50px rgba(0,0,0,.6);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html.holo #start-menu aside{background:linear-gradient(0deg,rgba(111,227,255,.34),rgba(111,227,255,.04));color:var(--h-ice);text-shadow:0 0 10px rgba(111,227,255,.7)}
+html.holo #start-menu aside b{color:#fff}
+html.holo :is(.start-menu,.popup) :is(.menu-item,button){color:var(--h-mist)}
+html.holo :is(.start-menu,.popup) :is(.menu-item,button):is(:hover,:focus-visible){background:rgba(111,227,255,.14);color:var(--h-ice);box-shadow:inset 2px 0 var(--h-gold)}
+html.holo :is(.start-menu,.popup) .pixel-icon{filter:var(--h-tint) drop-shadow(0 0 4px rgba(111,227,255,.5))}
+html.holo :is(.start-menu,.popup) hr{border-top-color:rgba(111,227,255,.2);border-bottom-color:transparent}
+html.holo .calendar h3{color:var(--h-ice)}
+html.holo .calendar-grid{background:rgba(111,227,255,.04);box-shadow:inset 0 0 0 1px rgba(111,227,255,.15)}
+html.holo .calendar-grid .today{background:var(--h-cyan);color:var(--h-void);box-shadow:0 0 10px rgba(111,227,255,.6)}
+html.holo .calendar footer{color:var(--h-dim)}
+html.holo .toast{box-shadow:0 0 0 1px rgba(111,227,255,.4),inset 2px 0 var(--h-gold),0 20px 50px rgba(0,0,0,.6);color:var(--h-ice)}
+
+/* Boot screen, when you come back in hologram mode */
+html.holo .boot{background:radial-gradient(80% 70% at 50% 45%,#0b1c2c,#02060b 72%);color:var(--h-ice)}
+html.holo .boot-brand{text-shadow:0 0 20px rgba(111,227,255,.5)}
+html.holo .boot-brand>div>span{color:var(--h-cyan)}
+html.holo .boot-brand small,html.holo .boot-version{color:rgba(111,227,255,.72)}
+html.holo .boot-logo .pixel-icon{filter:var(--h-tint) drop-shadow(0 0 8px rgba(111,227,255,.7))}
+html.holo .boot-progress{background:rgba(111,227,255,.08);border-color:rgba(111,227,255,.35)}
+html.holo .boot-progress i{background:linear-gradient(90deg,rgba(111,227,255,.35),var(--h-cyan));box-shadow:0 0 12px var(--h-cyan)}
+html.holo :is(.boot-bottom,.boot-footer){color:rgba(111,227,255,.55)}
+html.holo .boot-bottom button{color:var(--h-ice)}
+
+/* --------------------------------------------------------------------------
+   7. Arrival: everything materialises as the scan beam passes it
+   -------------------------------------------------------------------------- */
+html.holo.holo-arrive .shortcut{animation:holo-icon .6s var(--holo-delay,0ms) both}
+html.holo.holo-arrive .taskbar{animation:holo-rise .5s var(--holo-delay,0ms) both}
+html.holo.holo-arrive :is(.desktop-signature,.desktop-caption){animation:holo-focus .9s var(--holo-delay,0ms) both}
+html.holo.holo-arrive .holo-ghost{animation:holo-ghost-in 1.3s .1s ease-out both}
+html.holo.holo-arrive :is(.holo-floor-wrap,.holo-horizon){animation:holo-fade-up 1s .1s ease-out both}
+html.holo.holo-arrive .holo-horizon-line{animation:holo-line-in .7s .05s cubic-bezier(.2,.8,.2,1) both}
+html.holo.holo-arrive .hb{animation:holo-bracket .45s 1s steps(5,end) both}
+html.holo.holo-arrive .holo-status{animation:holo-type .7s 1.15s steps(28,end) both}
+@keyframes holo-icon{0%{opacity:0;transform:translateY(8px)}28%{opacity:.9}36%{opacity:.1}50%{opacity:1;transform:none}58%{opacity:.35}70%,100%{opacity:1;transform:none}}
+@keyframes holo-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes holo-focus{from{opacity:0;filter:blur(8px)}60%{opacity:1}to{opacity:1;filter:blur(0)}}
+@keyframes holo-ghost-in{from{opacity:0;transform:scale(1.035)}to{transform:none}}
+@keyframes holo-fade-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes holo-line-in{from{transform:scaleX(0);opacity:0}to{transform:none;opacity:1}}
+@keyframes holo-bracket{from{opacity:0;transform:translate(var(--hx),var(--hy))}to{opacity:1;transform:none}}
+@keyframes holo-type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
+/* --------------------------------------------------------------------------
+   8. The transformation
+   -------------------------------------------------------------------------- */
+/* Sized like a view-transition snapshot (the large viewport), so the beam and the reveal edge share one ruler. */
+#holo-fx{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:19000;pointer-events:none;overflow:hidden}
+#holo-fx>i{position:absolute;display:none}
+html:is(.holo-fx-charge,.holo-fx-scan,.holo-fx-off) #holo-fx{display:block}
+
+/* Phase 1: the servos engage. The current desktop jolts in hard steps. */
+html.holo-charge #desktop{animation:holo-jolt .32s steps(1,end) both}
+@keyframes holo-jolt{
+  0%{transform:none;filter:none}
+  18%{transform:translate(-2px,1px);filter:brightness(1.14) contrast(1.08)}
+  36%{transform:translate(3px,-1px) skewX(-.6deg);filter:brightness(.9)}
+  54%{transform:translate(-1px,0);filter:brightness(1.2) hue-rotate(-10deg)}
+  72%{transform:translate(1px,1px);filter:brightness(1.05)}
+  90%,100%{transform:none;filter:none}}
+html.holo-fx-charge #holo-fx .fx-slice{display:block;left:0;right:0;height:var(--h,4px);top:var(--y,50%);opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(111,227,255,.55) 18%,rgba(240,252,255,.85) 50%,rgba(111,227,255,.55) 82%,transparent);
+  mix-blend-mode:screen;animation:fx-slice .32s steps(1,end) var(--d,0ms) both}
+@keyframes fx-slice{0%{opacity:0}20%{opacity:1;transform:translateX(-14px)}45%{opacity:.6;transform:translateX(10px)}60%,100%{opacity:0}}
+
+/* Phase 2: a scan beam rises from the taskbar; behind it, everything is light.
+   The beam moves with `top` and the reveal with clip-path: both advance on the
+   main thread, in the same frame, so the light always sits exactly on the edge. */
+html.holo-vt-in #holo-fx{view-transition-name:holo-fx}
+html.holo-fx-scan #holo-fx .fx-beam{display:block;left:0;right:0;top:100%;height:0;animation:fx-rise var(--scan,1000ms) linear both}
+.fx-beam::before{content:'';position:absolute;left:0;right:0;top:-1px;height:2px;
+  background:linear-gradient(90deg,rgba(111,227,255,0),#e9fbff 10%,#fff 50%,#e9fbff 90%,rgba(111,227,255,0));
+  box-shadow:0 0 12px 3px rgba(111,227,255,.95),0 0 46px 12px rgba(111,227,255,.42)}
+.fx-beam::after{content:'';position:absolute;left:0;right:0;top:1px;height:170px;
+  background:repeating-linear-gradient(90deg,rgba(111,227,255,.22) 0 1px,transparent 1px 48px),linear-gradient(180deg,rgba(111,227,255,.3),rgba(111,227,255,.06) 45%,transparent);
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent)}
+.fx-head{position:absolute;top:-6px;left:0;width:150px;height:12px;border-radius:50%;
+  background:radial-gradient(closest-side,#fff,rgba(150,236,255,.85) 42%,transparent);animation:fx-head .34s cubic-bezier(.65,0,.35,1) infinite alternate}
+@keyframes fx-rise{from{top:100%}to{top:0}}
+@keyframes fx-head{from{transform:translateX(-75px)}to{transform:translateX(calc(100vw - 75px))}}
+
+@media (prefers-reduced-motion:no-preference){
+  html.holo-vt-in::view-transition-old(root){animation:holo-old var(--scan,1000ms) linear both;mix-blend-mode:normal}
+  html.holo-vt-in::view-transition-new(root){animation:holo-reveal var(--scan,1000ms) linear both;mix-blend-mode:normal}
+  html.holo-vt-in::view-transition-group(holo-fx),html.holo-vt-in::view-transition-new(holo-fx){animation:none}
+}
+@keyframes holo-reveal{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes holo-old{from{filter:none}to{filter:brightness(1.12) saturate(.75)}}
+
+/* Leaving: the projector cuts out (a line, then a point of light), then the CRT warms up.
+   With view transitions the hologram leaves as one flat snapshot, and the line and the
+   point are snapshots too, so all of it runs on one clock and stays cheap to draw. */
+@keyframes holo-collapse{
+  0%{transform:none;filter:none;animation-timing-function:steps(1,end)}
+  7%{filter:brightness(1.5);animation-timing-function:steps(1,end)}
+  11%{filter:brightness(.6);animation-timing-function:steps(1,end)}
+  16%{transform:none;filter:brightness(1.3);animation-timing-function:cubic-bezier(.45,0,.85,.5)}
+  54%{transform:scale(1,.004);filter:brightness(3);animation-timing-function:cubic-bezier(.45,0,.85,.5)}
+  80%{transform:scale(.002,.004);filter:brightness(4);opacity:1;animation-timing-function:ease-out}
+  100%{transform:scale(0,0);opacity:0}}
+@keyframes fx-line{
+  0%,46%{opacity:0;transform:scaleX(1)}
+  54%{opacity:1;transform:scaleX(1);animation-timing-function:cubic-bezier(.45,0,.85,.5)}
+  80%{opacity:1;transform:scaleX(.002);animation-timing-function:ease-out}
+  100%{opacity:0;transform:scaleX(0)}}
+@keyframes fx-dot{0%,62%{opacity:0;transform:scale(.4)}71%{opacity:1;transform:scale(1.5)}100%{opacity:0;transform:scale(.1)}}
+@keyframes fx-crt{0%{opacity:0;transform:scaleX(.2)}6%{opacity:1;transform:scaleX(1)}30%{opacity:1}52%,100%{opacity:0;transform:scaleX(1)}}
+@keyframes holo-crt{
+  0%{opacity:0;transform:scale(1,.003);filter:brightness(5) saturate(0)}
+  6%{opacity:1;transform:scale(1,.003);filter:brightness(5) saturate(0)}
+  28%{transform:scale(1,.003)}
+  62%{transform:scale(1,1.03);filter:brightness(1.7) saturate(.6)}
+  74%{transform:scale(1,.988)}
+  86%{transform:none;filter:brightness(1.1)}
+  100%{opacity:1;transform:none;filter:none}}
+html.holo-fx-off #holo-fx .fx-line{display:block;left:0;right:0;top:50%;height:2px;margin-top:-1px;opacity:0;
+  background:linear-gradient(90deg,transparent,#e9fbff 12%,#fff 50%,#e9fbff 88%,transparent);
+  box-shadow:0 0 14px 3px rgba(111,227,255,.9),0 0 40px 10px rgba(111,227,255,.4);animation:fx-line .7s linear both}
+html.holo-fx-off #holo-fx .fx-dot{display:block;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;opacity:0;background:#fff;
+  box-shadow:0 0 12px 4px rgba(150,236,255,.95),0 0 46px 14px rgba(111,227,255,.5);animation:fx-dot .9s both}
+html.holo-fx-off #holo-fx .fx-crt{display:block;left:0;right:0;top:50%;height:2px;margin-top:-1px;opacity:0;
+  background:linear-gradient(90deg,transparent,#fff 8%,#fff 92%,transparent);
+  box-shadow:0 0 10px 2px rgba(255,255,255,.85),0 0 34px 8px rgba(220,230,255,.35);animation:fx-crt .64s linear .76s both}
+
+/* With view transitions */
+html.holo-vt-out #holo-fx .fx-line{view-transition-name:holo-line}
+html.holo-vt-out #holo-fx .fx-dot{view-transition-name:holo-dot}
+html.holo-vt-out #holo-fx .fx-crt{view-transition-name:holo-crt-line}
+html.holo-vt-out #holo-fx :is(.fx-line,.fx-dot,.fx-crt){animation:none;opacity:1}
+@media (prefers-reduced-motion:no-preference){
+  html.holo-vt-out::view-transition{background:#000}
+  html.holo-vt-out::view-transition-old(root){animation:holo-collapse .7s linear both;mix-blend-mode:normal}
+  html.holo-vt-out::view-transition-new(root){animation:holo-crt .64s cubic-bezier(.2,.8,.25,1) .76s both;mix-blend-mode:normal}
+  html.holo-vt-out::view-transition-group(holo-line),html.holo-vt-out::view-transition-group(holo-dot),html.holo-vt-out::view-transition-group(holo-crt-line){animation:none}
+  html.holo-vt-out::view-transition-new(holo-line){animation:fx-line .7s linear both}
+  html.holo-vt-out::view-transition-new(holo-dot){animation:fx-dot .9s both}
+  html.holo-vt-out::view-transition-new(holo-crt-line){animation:fx-crt .64s linear .76s both}
+}
+
+/* Without them: the same sequence, played on the live desktop */
+html.holo-blackout,html.holo-blackout body{background:#000!important}
+html.holo-exiting #desktop{animation:holo-collapse .7s linear both}
+html.holo-crt #desktop{animation:holo-crt .64s cubic-bezier(.2,.8,.25,1) both}
+
+/* Reduced motion: hologram mode still works, without the show. */
+@media (prefers-reduced-motion:reduce){
+  .holo-floor{animation:none!important}
+  html.holo #holo-overlay::before{opacity:.25}
+}

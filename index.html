@@ -4,11 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#c0c0c0"><meta name="description" content="Shresth Gupta — Computer Science + Business at KAIST. Explore my work, interests, and ideas on GuptiOS.">
 <title>GuptiOS — Shresth Gupta</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=2026-11-22">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=2026-12-09"><link rel="stylesheet" href="holo.css?v=2026-12-09">
+<script>try{if(JSON.parse(localStorage.getItem('guptios-holo')))document.documentElement.classList.add('holo')}catch(e){}try{document.documentElement.dataset.light=JSON.parse(localStorage.getItem('guptios-theme'))||'sunset'}catch(e){}</script>
 </head>
 <body>
 <main id="desktop" aria-label="GuptiOS desktop">
   <div class="wallpaper-vignette" aria-hidden="true"></div>
+  <div id="holo-scene" aria-hidden="true"><div class="holo-ghost"></div><div class="holo-horizon"></div><div class="holo-floor-wrap"><div class="holo-floor"></div></div><div class="holo-horizon-line"></div><div class="holo-spot"></div></div>
   <div class="desktop-signature" aria-hidden="true"><span>GUPTI<span class="signature-os">OS</span></span><small>PERSONAL COMPUTER · EST. 2026</small></div>
   <nav id="shortcuts" aria-label="Desktop applications"></nav>
   <div id="windows"></div>
@@ -17,14 +19,17 @@
     <button class="bevel start-button" id="start-button" aria-expanded="false" aria-controls="start-menu"><span id="start-icon"></span><b>Start</b></button>
     <div class="divider"></div><button class="quicklaunch" id="show-desktop" aria-label="Show desktop" title="Show desktop"></button>
     <div class="divider"></div><div id="task-buttons" class="task-buttons" aria-label="Open windows"></div>
-    <div class="system-tray"><span class="tray-label">GuptiOS</span><button id="sunset-toggle" type="button" aria-label="Sunset mode" aria-pressed="false" title="Switch to Sunset mode">☾</button><button id="sound-button" aria-label="Enable interface sounds" title="Interface sounds: off"></button><button id="clock-button" aria-label="Open calendar" aria-expanded="false"><time id="clock"></time></button></div>
+    <div class="system-tray"><span class="tray-label">GuptiOS</span><button id="sunset-toggle" type="button" aria-label="Sunset mode" aria-pressed="false" title="Switch to Sunset mode">☾</button><span class="tray-groove" aria-hidden="true"></span><button id="holo-toggle" class="is-new" type="button" role="switch" aria-checked="false" aria-label="Hologram mode" title="Hologram mode: off. Click to project GuptiOS as a hologram."><svg class="holo-glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 13.6 4.8v6.4L8 14.4 2.4 11.2V4.8Z"/><path class="holo-glyph-core" d="M8 8V14.4M8 8l5.6-3.2M8 8 2.4 4.8"/></svg><span class="holo-word">HOLO</span><i class="holo-led"></i></button><button id="sound-button" aria-label="Enable interface sounds" title="Interface sounds: off"></button><button id="clock-button" aria-label="Open calendar" aria-expanded="false"><time id="clock"></time></button></div>
   </footer>
   <section id="start-menu" class="start-menu bevel hidden" aria-label="Start menu"><aside>Gupti<b>OS</b><small>PERSONAL EDITION</small></aside><div class="start-items" id="start-items"></div></section>
   <section id="context-menu" class="popup bevel hidden" aria-label="Desktop menu"><button data-action="arrange">Arrange icons</button><button data-action="refresh">Refresh desktop</button><hr><button data-action="settings">Properties</button></section>
   <section id="calendar" class="calendar bevel hidden" aria-label="Calendar"></section>
   <div id="toast" class="toast bevel hidden" role="status"></div>
+  <div id="holo-overlay" aria-hidden="true"><i class="hb tl"></i><i class="hb tr"></i><i class="hb bl"></i><i class="hb br"></i><div class="holo-status"><i class="hs-led"></i><span id="holo-status-text">Hologram mode</span></div></div>
 </main>
 <section id="boot" class="boot" aria-label="GuptiOS startup"><div class="boot-panel"><div class="boot-brand"><span class="boot-logo" id="boot-logo"></span><div>Gupti<span>OS</span><small>PERSONAL EDITION</small></div></div><p class="boot-version">A familiar place. A new beginning.</p><div class="boot-progress"><i></i></div><div class="boot-bottom"><span id="boot-status">Starting your desktop…</span><button id="skip-boot">Skip intro ↵</button></div></div><small class="boot-footer">© 2026 GuptiOS · Made for the curious.</small></section>
-<script src="app.js?v=2026-11-22"></script>
-<script src="codestats.js?v=2026-11-22"></script>
+<div id="holo-fx" aria-hidden="true"><i class="fx-slice"></i><i class="fx-slice"></i><i class="fx-slice"></i><i class="fx-beam"><b class="fx-head"></b></i><i class="fx-line"></i><i class="fx-dot"></i><i class="fx-crt"></i></div>
+<script src="app.js?v=2026-12-09"></script>
+<script src="holo.js?v=2026-12-09"></script>
+<script src="codestats.js?v=2026-12-09"></script>
 </body></html>
