@@ -1,15 +1,15 @@
 {
- "generatedAt": "2026-12-09T16:35:43.829Z",
+ "generatedAt": "2026-12-10T18:03:39.165Z",
  "platforms": {
   "github": {
    "handle": "WiseShrestha",
-   "updatedAt": "2026-12-09T16:35:34.886Z",
+   "updatedAt": "2026-12-10T18:03:29.996Z",
    "name": "Shresth Gupta",
    "url": "https://github.com/WiseShrestha",
-   "publicRepos": 25,
+   "publicRepos": 28,
    "followers": 0,
    "stars": 0,
-   "contributions": 313,
+   "contributions": 363,
    "languages": [
     {
      "name": "JavaScript",
@@ -17,7 +17,7 @@
     },
     {
      "name": "TypeScript",
-     "count": 2
+     "count": 3
     },
     {
      "name": "C",
@@ -45,10 +45,10 @@
      "stars": 0
     },
     {
-     "name": "common-hour",
-     "url": "https://github.com/WiseShrestha/common-hour",
-     "description": "A browser-only meeting planner for Discord groups across time zones.",
-     "language": "JavaScript",
+     "name": "plain-post",
+     "url": "https://github.com/WiseShrestha/plain-post",
+     "description": "Plain Post: photo of a letter → Easy Read action card with scam check and a trusted supporter's verdict (English + Hindi)",
+     "language": "TypeScript",
      "stars": 0
     },
     {
@@ -59,10 +59,10 @@
      "stars": 0
     },
     {
-     "name": "HelpLoop",
-     "url": "https://github.com/WiseShrestha/HelpLoop",
-     "description": "공부품앗이",
-     "language": "TypeScript",
+     "name": "common-hour",
+     "url": "https://github.com/WiseShrestha/common-hour",
+     "description": "A browser-only meeting planner for Discord groups across time zones.",
+     "language": "JavaScript",
      "stars": 0
     }
    ],
@@ -96,12 +96,13 @@
     "2026-12-06": 31,
     "2026-12-07": 21,
     "2026-12-08": 12,
-    "2026-12-09": 13
+    "2026-12-09": 50,
+    "2026-12-10": 13
    }
   },
   "leetcode": {
    "handle": "YIx2ixgVqE",
-   "updatedAt": "2026-12-09T16:35:35.140Z",
+   "updatedAt": "2026-12-10T18:03:30.320Z",
    "url": "https://leetcode.com/u/YIx2ixgVqE/",
    "solved": {
     "total": 5,
@@ -141,7 +142,7 @@
   },
   "codeforces": {
    "handle": "shresthwastaken",
-   "updatedAt": "2026-12-09T16:35:42.220Z",
+   "updatedAt": "2026-12-10T18:03:37.530Z",
    "url": "https://codeforces.com/profile/shresthwastaken",
    "rating": null,
    "maxRating": null,
@@ -168,7 +169,7 @@
   },
   "codechef": {
    "handle": "luctificus",
-   "updatedAt": "2026-12-09T16:35:42.593Z",
+   "updatedAt": "2026-12-10T18:03:37.992Z",
    "url": "https://www.codechef.com/users/luctificus",
    "name": "Shresth Gupta",
    "rating": 1003,
@@ -209,7 +210,7 @@
   },
   "geeksforgeeks": {
    "handle": "shresthv6o3",
-   "updatedAt": "2026-12-09T16:35:43.434Z",
+   "updatedAt": "2026-12-10T18:03:38.474Z",
    "url": "https://www.geeksforgeeks.org/user/shresthv6o3/",
    "solved": 0,
    "score": 0,
@@ -219,7 +220,7 @@
   },
   "hackerrank": {
    "handle": "wiseraunak_gupta",
-   "updatedAt": "2026-12-09T16:35:43.829Z",
+   "updatedAt": "2026-12-10T18:03:39.165Z",
    "url": "https://www.hackerrank.com/profile/wiseraunak_gupta",
    "solved": 9,
    "stars": 2,
