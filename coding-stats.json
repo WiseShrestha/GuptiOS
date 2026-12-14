@@ -1,15 +1,15 @@
 {
- "generatedAt": "2026-12-13T17:34:02.380Z",
+ "generatedAt": "2026-12-14T19:06:24.952Z",
  "platforms": {
   "github": {
    "handle": "WiseShrestha",
-   "updatedAt": "2026-12-13T17:33:53.506Z",
+   "updatedAt": "2026-12-14T19:06:16.439Z",
    "name": "Shresth Gupta",
    "url": "https://github.com/WiseShrestha",
-   "publicRepos": 28,
+   "publicRepos": 29,
    "followers": 0,
    "stars": 0,
-   "contributions": 380,
+   "contributions": 388,
    "languages": [
     {
      "name": "JavaScript",
@@ -100,12 +100,13 @@
     "2026-12-10": 14,
     "2026-12-11": 7,
     "2026-12-12": 2,
-    "2026-12-13": 7
+    "2026-12-13": 8,
+    "2026-12-14": 7
    }
   },
   "leetcode": {
    "handle": "YIx2ixgVqE",
-   "updatedAt": "2026-12-13T17:33:53.783Z",
+   "updatedAt": "2026-12-14T19:06:16.702Z",
    "url": "https://leetcode.com/u/YIx2ixgVqE/",
    "solved": {
     "total": 5,
@@ -145,7 +146,7 @@
   },
   "codeforces": {
    "handle": "shresthwastaken",
-   "updatedAt": "2026-12-13T17:34:00.704Z",
+   "updatedAt": "2026-12-14T19:06:23.623Z",
    "url": "https://codeforces.com/profile/shresthwastaken",
    "rating": null,
    "maxRating": null,
@@ -172,7 +173,7 @@
   },
   "codechef": {
    "handle": "luctificus",
-   "updatedAt": "2026-12-13T17:34:01.334Z",
+   "updatedAt": "2026-12-14T19:06:23.874Z",
    "url": "https://www.codechef.com/users/luctificus",
    "name": "Shresth Gupta",
    "rating": 1003,
@@ -213,7 +214,7 @@
   },
   "geeksforgeeks": {
    "handle": "shresthv6o3",
-   "updatedAt": "2026-12-13T17:34:02.031Z",
+   "updatedAt": "2026-12-14T19:06:24.502Z",
    "url": "https://www.geeksforgeeks.org/user/shresthv6o3/",
    "solved": 0,
    "score": 0,
@@ -223,7 +224,7 @@
   },
   "hackerrank": {
    "handle": "wiseraunak_gupta",
-   "updatedAt": "2026-12-13T17:34:02.380Z",
+   "updatedAt": "2026-12-14T19:06:24.952Z",
    "url": "https://www.hackerrank.com/profile/wiseraunak_gupta",
    "solved": 9,
    "stars": 2,
