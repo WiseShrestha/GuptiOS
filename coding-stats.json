@@ -1,15 +1,15 @@
 {
- "generatedAt": "2026-12-14T19:06:24.952Z",
+ "generatedAt": "2026-12-15T22:59:33.152Z",
  "platforms": {
   "github": {
    "handle": "WiseShrestha",
-   "updatedAt": "2026-12-14T19:06:16.439Z",
+   "updatedAt": "2026-12-15T22:59:24.445Z",
    "name": "Shresth Gupta",
    "url": "https://github.com/WiseShrestha",
    "publicRepos": 29,
    "followers": 0,
    "stars": 0,
-   "contributions": 388,
+   "contributions": 391,
    "languages": [
     {
      "name": "JavaScript",
@@ -101,12 +101,13 @@
     "2026-12-11": 7,
     "2026-12-12": 2,
     "2026-12-13": 8,
-    "2026-12-14": 7
+    "2026-12-14": 8,
+    "2026-12-15": 2
    }
   },
   "leetcode": {
    "handle": "YIx2ixgVqE",
-   "updatedAt": "2026-12-14T19:06:16.702Z",
+   "updatedAt": "2026-12-15T22:59:24.699Z",
    "url": "https://leetcode.com/u/YIx2ixgVqE/",
    "solved": {
     "total": 5,
@@ -115,10 +116,10 @@
     "hard": 0
    },
    "available": {
-    "all": 4142,
+    "all": 4143,
     "easy": 980,
     "medium": 2162,
-    "hard": 1000
+    "hard": 1001
    },
    "ranking": 5000001,
    "streak": 0,
@@ -146,7 +147,7 @@
   },
   "codeforces": {
    "handle": "shresthwastaken",
-   "updatedAt": "2026-12-14T19:06:23.623Z",
+   "updatedAt": "2026-12-15T22:59:31.752Z",
    "url": "https://codeforces.com/profile/shresthwastaken",
    "rating": null,
    "maxRating": null,
@@ -173,7 +174,7 @@
   },
   "codechef": {
    "handle": "luctificus",
-   "updatedAt": "2026-12-14T19:06:23.874Z",
+   "updatedAt": "2026-12-15T22:59:32.023Z",
    "url": "https://www.codechef.com/users/luctificus",
    "name": "Shresth Gupta",
    "rating": 1003,
@@ -214,7 +215,7 @@
   },
   "geeksforgeeks": {
    "handle": "shresthv6o3",
-   "updatedAt": "2026-12-14T19:06:24.502Z",
+   "updatedAt": "2026-12-15T22:59:32.630Z",
    "url": "https://www.geeksforgeeks.org/user/shresthv6o3/",
    "solved": 0,
    "score": 0,
@@ -224,7 +225,7 @@
   },
   "hackerrank": {
    "handle": "wiseraunak_gupta",
-   "updatedAt": "2026-12-14T19:06:24.952Z",
+   "updatedAt": "2026-12-15T22:59:33.152Z",
    "url": "https://www.hackerrank.com/profile/wiseraunak_gupta",
    "solved": 9,
    "stars": 2,
